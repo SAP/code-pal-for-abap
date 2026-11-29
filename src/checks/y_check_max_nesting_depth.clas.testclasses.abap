@@ -120,3 +120,34 @@ CLASS ltc_macro IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
+
+
+CLASS ltc_sql_case DEFINITION INHERITING FROM local_test_class FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
+  PROTECTED SECTION.
+    METHODS get_code_without_issue REDEFINITION.
+ENDCLASS.
+
+CLASS ltc_sql_case IMPLEMENTATION.
+
+  METHOD get_code_without_issue.
+    result = VALUE #(
+      ( 'REPORT ut_test.' )
+      ( 'START-OF-SELECTION.' )
+
+      ( 'SELECT FROM mara' )
+      ( '  FIELDS matnr,' )
+      ( '         CASE mtart WHEN ''QBMI'' THEN ''X'' END AS f1,' )
+      ( '         CASE mtart WHEN ''QBMU'' THEN ''X'' END AS f2,' )
+      ( '         CASE mtart WHEN ''QFHM'' THEN ''X'' END AS f3,' )
+      ( '         CASE mtart WHEN ''QPRO'' THEN ''X'' END AS f4,' )
+      ( '         CASE mtart WHEN ''QBMV'' THEN ''X'' END AS f5,' )
+      ( '         CASE mtart WHEN ''QBMW'' THEN ''X'' END AS f6' )
+      ( '  WHERE matnr = ''4711''' )
+      ( '  INTO TABLE @DATA(tmara).' )
+      ( 'IF sy-subrc IS INITIAL.' )
+      ( '  sy-tvar0 = lines( tmara ).' )
+      ( 'ENDIF.' )
+    ).
+  ENDMETHOD.
+
+ENDCLASS.
