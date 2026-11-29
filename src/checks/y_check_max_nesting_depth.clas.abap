@@ -10,7 +10,8 @@ CLASS y_check_max_nesting_depth DEFINITION PUBLIC INHERITING FROM y_check_base C
     DATA curr_nesting TYPE i.
     DATA max_nesting TYPE i.
 
-    METHODS compute_nesting_level IMPORTING token_str TYPE string.
+    METHODS compute_nesting_level IMPORTING token_str          TYPE string
+                                           is_statement_start TYPE abap_bool.
 
     METHODS determine_position IMPORTING type          TYPE flag
                                          index         TYPE i
@@ -33,9 +34,13 @@ CLASS y_check_max_nesting_depth IMPLEMENTATION.
       OR 'LOOP'
       OR 'DO'
       OR 'PROVIDE'
-      OR 'TRY'
-      OR 'CASE'.
+      OR 'TRY'.
         curr_nesting = curr_nesting + 1.
+      WHEN 'CASE'.
+        " A CASE inside an SQL statement is closed by END, not by ENDCASE.
+        IF is_statement_start = abap_true.
+          curr_nesting = curr_nesting + 1.
+        ENDIF.
       WHEN 'ENDIF'
       OR 'ENDWHILE'
       OR 'ENDLOOP'
@@ -83,11 +88,14 @@ CLASS y_check_max_nesting_depth IMPLEMENTATION.
     LOOP AT ref_scan->tokens ASSIGNING FIELD-SYMBOL(<token>)
       FROM statement-from TO statement-to.
 
+      DATA(token_index) = sy-tabix.
+
       IF is_macro( <token> ).
         CONTINUE.
       ENDIF.
 
-      compute_nesting_level( <token>-str ).
+      compute_nesting_level( token_str         = <token>-str
+                             is_statement_start = xsdbool( token_index = statement-from ) ).
 
       IF index = structure-stmnt_to.
         DATA(check_configuration) = detect_check_configuration( error_count = max_nesting
