@@ -10,6 +10,8 @@ Prefer `LINE_EXISTS` or `LINE_INDEX` over `READ TABLE` or `LOOP AT` statements a
 
 Preferably, use `LINE_EXISTS` to check whether the row of an internal table exists, and `LINE_INDEX` to check the row index.
 
+A `WHERE` condition that contains `OR` is not reported, because a table expression can only combine its conditions with `AND`.
+
 ### What to do in case of exception?
 
 In exceptional cases, you can suppress this finding by using the pseudo comment `"#EC PREF_LINE_EX`:
