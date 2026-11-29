@@ -188,3 +188,51 @@ CLASS ltc_loop_with_content IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
+
+
+CLASS ltc_read_table_where_or DEFINITION INHERITING FROM ltc_read_table FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
+  PROTECTED SECTION.
+    METHODS get_code_without_issue REDEFINITION.
+ENDCLASS.
+
+CLASS ltc_read_table_where_or IMPLEMENTATION.
+
+  METHOD get_code_without_issue.
+    result = VALUE #(
+      ( 'REPORT y_example. ' )
+
+      ( ' START-OF-SELECTION.      ' )
+      ( '   DATA tadir TYPE TABLE OF tadir. ' )
+
+      ( '   READ TABLE tadir TRANSPORTING NO FIELDS ' )
+      ( |   WHERE object = 'CLAS' OR object = 'INTF'. | )
+    ).
+  ENDMETHOD.
+
+ENDCLASS.
+
+
+
+CLASS ltc_loop_at_where_or DEFINITION INHERITING FROM ltc_loop_at FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
+  PROTECTED SECTION.
+    METHODS get_code_without_issue REDEFINITION.
+ENDCLASS.
+
+CLASS ltc_loop_at_where_or IMPLEMENTATION.
+
+  METHOD get_code_without_issue.
+    result = VALUE #(
+      ( 'REPORT y_example. ' )
+
+      ( ' START-OF-SELECTION.      ' )
+      ( '   DATA tadir TYPE TABLE OF tadir. ' )
+      ( '   DATA exists TYPE abap_bool. ' )
+
+      ( '   LOOP AT tadir TRANSPORTING NO FIELDS ' )
+      ( |   WHERE object = 'CLAS' OR object = 'INTF'. | )
+      ( '     exists = abap_true. ' )
+      ( '   ENDLOOP. ' )
+    ).
+  ENDMETHOD.
+
+ENDCLASS.

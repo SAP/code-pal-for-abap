@@ -7,6 +7,8 @@ CLASS y_check_prefer_line_exists DEFINITION PUBLIC INHERITING FROM y_check_base 
 
   PRIVATE SECTION.
     METHODS:
+      has_or_condition      IMPORTING statement               TYPE sstmnt
+                            RETURNING VALUE(has_or)           TYPE abap_bool,
       get_valid_last_token  IMPORTING last_token              TYPE stokesx
                             RETURNING VALUE(valid_last_token) TYPE abap_bool,
       get_valid_first_token IMPORTING first_token              TYPE string
@@ -56,6 +58,10 @@ CLASS y_check_prefer_line_exists IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    IF has_or_condition( statement ).
+      RETURN.
+    ENDIF.
+
     IF keyword = 'LOOP'.
       DATA(loop_structure) = ref_scan->structures[ stmnt_from = index type = scan_struc_type-iteration ].
       LOOP AT ref_scan->statements ASSIGNING FIELD-SYMBOL(<statement>) FROM loop_structure-stmnt_from TO loop_structure-stmnt_to.
@@ -77,6 +83,16 @@ CLASS y_check_prefer_line_exists IMPLEMENTATION.
                  statement_index = index
                  statement_from = statement-from
                  check_configuration = check_configuration ).
+  ENDMETHOD.
+
+  METHOD has_or_condition.
+    " A table expression only combines its conditions with AND, so a WHERE with OR cannot be written as LINE_EXISTS
+    LOOP AT ref_scan->tokens TRANSPORTING NO FIELDS
+    FROM statement-from TO statement-to
+    WHERE str = 'OR'.
+      has_or = abap_true.
+      RETURN.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD get_valid_first_token.
