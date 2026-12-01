@@ -90,9 +90,7 @@ CLASS y_check_check_stmnt_position IMPLEMENTATION.
     DATA(current) = structure.
 
     DO.
-      DATA(scope) = ref_scan->statements[ current-stmnt_from ].
-      DATA(token) = get_token_abs( scope-from ).
-      IF token = 'LOOP' OR token = 'DO' OR token = 'WHILE'.
+      IF current-type = scan_struc_type-iteration.
         result = abap_true.
         RETURN.
       ENDIF.
